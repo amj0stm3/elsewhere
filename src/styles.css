@@ -26,19 +26,12 @@
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 /* Allow translated text and 200% text sizing to reflow rather than overflow. */
 .header,.intro,.toolbar{flex-wrap:wrap}
-/* PLAN-006: isolated mock sign-in styles; atlas layout and tokens stay intact. */
-.app[hidden]{display:block;position:fixed;inset:0;overflow-y:auto;visibility:hidden}
-.mock-login{min-height:100svh;display:grid;place-items:center;padding:var(--space-lg) max(var(--page-mobile),env(safe-area-inset-left))}
-.mock-login-card{width:100%;max-width:480px;padding:var(--panel-padding);background:var(--surface);border:1px solid var(--border);border-radius:var(--rounded-panel);overflow-wrap:anywhere}
-.mock-login-card h1{font-size:2rem;font-weight:700;line-height:1.15;letter-spacing:-.03em;margin:var(--space-md) 0}
-.mock-login-card p{margin:var(--space-md) 0}
-.mock-login-card .primary{margin-top:var(--space-xs);white-space:normal;overflow-wrap:anywhere}
-.mock-account{display:flex;align-items:center;gap:var(--space-sm);font-size:var(--type-small);min-width:0;max-width:100%}
-.mock-account>span{min-width:0;overflow-wrap:anywhere}
-.mock-account small{display:block;color:var(--text-secondary);font-size:var(--type-caption)}
-.mock-account button{flex-shrink:0}
-.mock-session-error{margin-top:var(--space-md)}
-@media(max-width:767px){.mock-account{width:100%;justify-content:space-between}.mock-login-card{padding:var(--space-md)}}
+.auth-screen{min-height:100svh;display:grid;place-items:center;padding:var(--space-lg) max(var(--page-mobile),env(safe-area-inset-left))}
+.auth-card{width:100%;max-width:480px;padding:var(--panel-padding);background:var(--surface);border:1px solid var(--border);border-radius:var(--rounded-panel);overflow-wrap:anywhere}
+.auth-card h1{font-size:2rem;font-weight:700;line-height:1.15;letter-spacing:-.03em;margin:var(--space-md) 0}
+.auth-card p{margin:var(--space-md) 0}
+.auth-card .primary{margin-top:var(--space-xs);white-space:normal;overflow-wrap:anywhere}
+@media(max-width:767px){.auth-card{padding:var(--space-md)}}
 
 /* Open atlas composition: one ambient halo, no enclosing map surface. */
 #root{position:relative;isolation:isolate;min-height:100svh}
@@ -100,8 +93,8 @@ button:disabled,button[aria-disabled="true"]{box-shadow:none}
 .maplibregl-ctrl-group{background:transparent!important}
 .maplibregl-ctrl-group button{border-radius:50%!important;background-color:var(--surface-raised)}
 .maplibregl-ctrl-group button:not(:disabled):hover{background-color:var(--surface-raised)}
-.mock-login-card{background:var(--surface);border:1px solid var(--border);box-shadow:none}
-.mock-login-card h1{font-family:var(--font-body);font-weight:400}
+.auth-card{background:var(--surface);border:1px solid var(--border);box-shadow:none}
+.auth-card h1{font-family:var(--font-body);font-weight:400}
 .empty-hint{border:0;background:#111111EB}
 .save-area,.city-management{border:0}
 .maplibregl-ctrl-group{border:0!important;box-shadow:none!important}
