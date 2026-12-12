@@ -1,0 +1,50 @@
+# Dependencies, builds, and local work
+node_modules/
+dist/
+/work/
+/outputs/
+
+# Local environment and credentials
+.env
+.env.*
+!.env.example
+.envrc
+.npmrc
+.netrc
+.git-credentials
+secrets/
+credentials.json
+secrets.json
+*.key
+*.pem
+*.p12
+*.pfx
+*.jks
+*.keystore
+id_rsa
+id_ed25519
+id_ecdsa
+id_dsa
+
+# Temporary files and logs
+.DS_Store
+tmp/
+.cache/
+*.tmp
+*.temp
+*.swp
+*.swo
+*.log
+*~
+
+# Generated test artifacts
+coverage/
+.nyc_output/
+test-results/
+playwright-report/
+playwright/.cache/
+playwright/.auth/
+blob-report/
+cypress/screenshots/
+cypress/videos/
+cypress/downloads/

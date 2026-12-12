@@ -1,0 +1,1 @@
+Geist and Geist Mono downloaded from https://github.com/google/fonts/tree/06bfe0d62a98375cb09c942fa18e68bd32cff057/ofl/ on 2026-11-22. Full variable TTFs with Cyrillic, no subsetting. OFL and metadata retained beside each font.
