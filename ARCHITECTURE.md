@@ -6,7 +6,7 @@
 
 Статическое клиентское SPA на JavaScript/JSX, React 19, React DOM, Vite 7 и MapLibre GL JS 6. Tailwind v4 подключён через `@tailwindcss/vite` без Preflight; компоненты shadcn/ui находятся в `src/components/ui/`, используют Radix UI, lucide-react, cn и class-variance-authority. Также подключён tw-animate-css. Точные версии установки фиксирует `package-lock.json`; диапазоны зависимостей — `package.json`.
 
-`index.html` загружает `src/main.jsx`. Vite создаёт `dist/`, относительный `base:'./'` допускает размещение в подпапке. Алиас `@` ведёт в src. В браузере приложение обращается к Supabase Auth и RPC через `@supabase/supabase-js` 2.120.0. Отдельного сервера приложения или маршрутизатора нет.
+`index.html` загружает `src/main.jsx`. Vite создаёт `dist/` с базовым путём `./` для обычного локального запуска. Команда `npm run build:pages` задаёт `/elsewhere/` для GitHub Pages. JavaScript строит адреса геоданных и флагов из `import.meta.env.BASE_URL`. Vite подставляет базовый путь в ссылки на JS, CSS, шрифты, текстуру и MapLibre worker. Алиас `@` ведёт в src. В браузере приложение обращается к Supabase Auth и RPC через `@supabase/supabase-js` 2.120.0. Отдельного сервера приложения или маршрутизатора нет.
 
 Конфигурация shadcn/ui в `components.json` использует стиль `new-york`, `tsx: false` и `rsc: false`. Vite и `jsconfig.json` используют один алиас `@`. Примитивы Radix сохраняют обработку состояния и доступность, а вариант `appearance="atlas"` делегирует оформление CSS проекта.
 
@@ -26,9 +26,17 @@
 | `public/data/`, `public/flags/`, `public/fonts/`, `public/textures/` | Локальные данные, флаги, шрифты/лицензии и зерно |
 | `scripts/prepare-data.mjs`, `scripts/inspect-data.mjs` | Подготовка и инспекция каталога |
 
+## CI/CD
+
+Workflow [`.github/workflows/pages.yml`](.github/workflows/pages.yml) запускается для pull request в `main`, push в `main` и через `workflow_dispatch`. Job `check` использует Node.js 24 LTS на `ubuntu-latest`, кеширует загрузки npm по `package-lock.json`, выполняет `npm ci`, `npm test` и production-сборку с `/elsewhere/`. `npm run verify:pages` проверяет ссылки и файлы точки входа, CSS, шрифтов, текстуры, геоданных, флагов и MapLibre worker в готовом артефакте.
+
+Для pull request, включая форки, и ручных запусков с других веток сборка получает пустую конфигурацию Supabase. Vitest использует подмены Auth и RPC. При запуске из `main` для публикации workflow проверяет HTTPS-адрес и формат публичного ключа из repository variables до сборки. После проверки `actions/upload-pages-artifact` упаковывает `dist/`. У `check` право `contents: read`.
+
+Job `deploy` запускается после успешного `check` на `main` и передаёт артефакт `actions/deploy-pages` в окружении `github-pages` с `pages: write` и `id-token: write`. Одна группа concurrency выполняет развёртывания последовательно. Текущий запуск продолжается, а при нескольких ожидающих GitHub оставляет последний. Pull request проходят проверки независимо от этой группы. Workflow использует официальные Actions, закреплённые по SHA релизов. Настройка репозитория и локальная проверка описаны в [README.md](README.md#github-pages).
+
 ## Авторизация и граница аккаунта
 
-`src/supabase.js` создаёт один клиент из `VITE_SUPABASE_URL` и `VITE_SUPABASE_PUBLISHABLE_KEY` в локальном `.env.local`. Vite подставляет значения во время запуска или сборки. Клиенту нужен HTTPS-адрес и ключ `sb_publishable_…`. При отсутствующих или неподходящих настройках форма недоступна.
+`src/supabase.js` создаёт один клиент из `VITE_SUPABASE_URL` и `VITE_SUPABASE_PUBLISHABLE_KEY`. Для локального запуска Vite читает `.env.local`, а при публикации получает значения из repository variables. Vite подставляет значения во время запуска или сборки. Клиенту нужен HTTPS-адрес и ключ `sb_publishable_…`. При отсутствующих или неподходящих настройках форма недоступна.
 
 - `signInWithPassword` отправляет email и пароль в Supabase Auth. Пароль очищается из поля при отправке. Приложение не записывает пароль в браузерное хранилище.
 - `getSession` восстанавливает сохранённую сессию. `onAuthStateChange` синхронизирует последующие изменения, включая события из других вкладок того же origin. Результат начального чтения игнорируется после более нового события. При размонтировании подписка снимается.

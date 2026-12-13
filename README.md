@@ -4,7 +4,7 @@
 
 ## Среда и установка
 
-Нужны Node.js 22.12 или новее в поддерживаемой Vite версии, npm и современный браузер. Supabase SDK 2.120.0 требует Node.js 22+, Vite требует 22.12+ на ветке Node.js 22. Из корня проекта установите зависимости по lock-файлу:
+Рекомендуется Node.js 24 LTS, как в GitHub Actions. Поддерживается также Node.js 22 начиная с 22.12. Нужны npm и современный браузер. Из корня проекта установите зависимости по lock-файлу:
 
 ```sh
 npm ci --cache ./work/npm-cache
@@ -19,6 +19,8 @@ Vite читает из `.env.local` две переменные: `VITE_SUPABASE_
 | `npm run dev` | `vite --host 127.0.0.1 --port 5174 --strictPort` |
 | `npm test` | Vitest, все автоматические тесты |
 | `npm run build` | `vite build` → dist/ |
+| `npm run build:pages` | Production-сборка для `/elsewhere/` → `dist/` |
+| `npm run verify:pages` | Проверка путей и файлов сборки для `/elsewhere/` |
 | `npm run preview` | `vite preview --host 127.0.0.1 --port 4174 --strictPort` |
 | `npm run prepare:data` | `node scripts/prepare-data.mjs` |
 | `npm run inspect:data` | `node scripts/inspect-data.mjs` |
@@ -40,7 +42,25 @@ npm run preview
 
 Постоянный адрес атласа: [http://127.0.0.1:4174/](http://127.0.0.1:4174/). Открывайте приложение через HTTP-сервер из папки проекта. При занятом порте `strictPort` завершает запуск. Если preview Elsewhere уже работает на 4174, используйте его. На macOS занятый порт можно проверить командой `lsof -nP -iTCP:4174 -sTCP:LISTEN`. Остановить свой preview можно через Ctrl+C. После изменения исходников для preview требуется новая сборка.
 
-Сессия Supabase и прежние локальные данные зависят от origin и профиля браузера. Адреса 4174, 5174 и localhost имеют отдельные хранилища. Активная сборка не читает, не изменяет и не удаляет прежний атлас `elsewhere:v1`.
+Сессия Supabase и прежние локальные данные зависят от origin и профиля браузера. Адреса 4174, 5174, localhost и `https://amj0stm3.github.io` имеют отдельные хранилища. На GitHub Pages нужно войти заново. Облачный атлас доступен по тому же аккаунту. Активная сборка не читает, не изменяет и не удаляет прежний атлас `elsewhere:v1`.
+
+## GitHub Pages
+
+Адрес приложения после успешного развёртывания — [https://amj0stm3.github.io/elsewhere/](https://amj0stm3.github.io/elsewhere/).
+
+1. В настройках репозитория откройте **Settings → Pages → Build and deployment** и выберите **GitHub Actions** в поле **Source**.
+2. Откройте **Settings → Secrets and variables → Actions → Variables** и создайте repository variables `VITE_SUPABASE_URL` с HTTPS-адресом проекта и `VITE_SUPABASE_PUBLISHABLE_KEY` с публичным ключом `sb_publishable_…`. Vite встраивает эти значения в файлы, доступные браузеру. Серверные ключи `sb_secret_…` и `service_role` предназначены для серверной среды.
+3. После появления workflow в `main` публикация запускается при каждом push в `main`. Для ручного запуска выберите **Actions → CI and GitHub Pages → Run workflow → main**. Ссылка на сайт появится у развёртывания в окружении `github-pages`.
+
+Для локальной проверки той же структуры путей без подключения к Supabase выберите свободный порт, например 4298. Пример использует отдельный каталог сборки, чтобы не затронуть работающий локальный preview.
+
+```sh
+VITE_SUPABASE_URL= VITE_SUPABASE_PUBLISHABLE_KEY= npm run build:pages -- --outDir work/pages-preview
+npm run verify:pages -- work/pages-preview
+npm run preview -- --base=/elsewhere/ --outDir work/pages-preview --port 4298
+```
+
+Откройте [http://127.0.0.1:4298/elsewhere/](http://127.0.0.1:4298/elsewhere/). После проверки остановите свой preview через Ctrl+C. Условия запуска и публикации описаны в [ARCHITECTURE.md](ARCHITECTURE.md#cicd).
 
 ## Ручная проверка двух аккаунтов
 

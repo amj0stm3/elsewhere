@@ -1,5 +1,5 @@
-@font-face{font-family:Geist;src:url('../public/fonts/geist/Geist[wght].ttf') format('truetype');font-weight:100 900;font-style:normal;font-display:swap}
-@font-face{font-family:'Geist Mono';src:url('../public/fonts/geistmono/GeistMono[wght].ttf') format('truetype');font-weight:100 900;font-style:normal;font-display:swap}
+@font-face{font-family:Geist;src:url('/fonts/geist/Geist[wght].ttf') format('truetype');font-weight:100 900;font-style:normal;font-display:swap}
+@font-face{font-family:'Geist Mono';src:url('/fonts/geistmono/GeistMono[wght].ttf') format('truetype');font-weight:100 900;font-style:normal;font-display:swap}
 :root{
   color-scheme:dark;
   --primary:#FF3C3C;--primary-hover:#FF5A5A;--primary-pressed:#E73535;--on-primary:#111111;
@@ -42,7 +42,7 @@
   box-shadow:0 0 56px #FF3C3C66,inset 0 0 50px #FF3C3C4D;
   animation:halo-drift 36s ease-in-out infinite alternate;
 }
-#root::after{z-index:-1;inset:0;background:url('../public/textures/grain.svg') repeat;opacity:.035}
+#root::after{z-index:-1;inset:0;background:url('/textures/grain.svg') repeat;opacity:.035}
 @keyframes halo-drift{from{transform:translateX(-50%) rotate(-10deg)}to{transform:translate(-48%,18px) rotate(-5deg) scale(1.03)}}
 .header{background:transparent;border:0;box-shadow:none}
 .intro{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:32px;padding:28px 0 24px;text-shadow:none}
