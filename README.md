@@ -2,6 +2,14 @@
 
 Личный атлас путешествий с картой мира и России. После входа через Supabase Auth доступны личные посещения, заметки, места, собственные города и статистика. Подтверждённые записи хранятся в аккаунте.
 
+Ветка релиза — `main`. Самостоятельная регистрация в Supabase отключена. Для входа нужен существующий аккаунт.
+
+- [Приложение на GitHub Pages](https://amj0stm3.github.io/elsewhere/)
+- [Публичный репозиторий](https://github.com/amj0stm3/elsewhere)
+- [Успешный полный запуск CI/CD](https://github.com/amj0stm3/elsewhere/actions/runs/49050400375)
+
+В локальном прогоне прошли 82 теста Vitest. Опубликованный релиз прошёл `check → deploy → smoke`. Результаты проверок и аудит зависимостей приведены в [CHECKS.md](CHECKS.md).
+
 ## Среда и установка
 
 Рекомендуется Node.js 24 LTS, как в GitHub Actions. Поддерживается также Node.js 22 начиная с 22.12. Нужны npm и современный браузер. Из корня проекта установите зависимости по lock-файлу:
@@ -51,7 +59,7 @@ npm run preview
 
 1. В настройках репозитория откройте **Settings → Pages → Build and deployment** и выберите **GitHub Actions** в поле **Source**.
 2. Откройте **Settings → Secrets and variables → Actions → Variables** и создайте repository variables `VITE_SUPABASE_URL` с HTTPS-адресом проекта и `VITE_SUPABASE_PUBLISHABLE_KEY` с публичным ключом `sb_publishable_…`. Vite встраивает эти значения в файлы, доступные браузеру. Серверные ключи `sb_secret_…` и `service_role` предназначены для серверной среды.
-3. После появления workflow в `main` публикация запускается при каждом push в `main`. Для ручного запуска выберите **Actions → CI and GitHub Pages → Run workflow → main**. Ссылка на сайт появится у развёртывания в окружении `github-pages`.
+3. Публикация запускается при push в `main`. Для ручного запуска выберите **Actions → CI and GitHub Pages → Run workflow → main**. После публикации job `smoke` проверяет приложение по HTTPS.
 
 Для локальной проверки той же структуры путей без подключения к Supabase выберите свободный порт, например 4298. Пример использует отдельный каталог сборки, чтобы не затронуть работающий локальный preview.
 
