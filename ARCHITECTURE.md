@@ -32,7 +32,9 @@ Workflow [`.github/workflows/pages.yml`](.github/workflows/pages.yml) запус
 
 Для pull request, включая форки, и ручных запусков с других веток сборка получает пустую конфигурацию Supabase. Vitest использует подмены Auth и RPC. При запуске из `main` для публикации workflow проверяет HTTPS-адрес и формат публичного ключа из repository variables до сборки. После проверки `actions/upload-pages-artifact` упаковывает `dist/`. У `check` право `contents: read`.
 
-Job `deploy` запускается после успешного `check` на `main` и передаёт артефакт `actions/deploy-pages` в окружении `github-pages` с `pages: write` и `id-token: write`. Одна группа concurrency выполняет развёртывания последовательно. Текущий запуск продолжается, а при нескольких ожидающих GitHub оставляет последний. Pull request проходят проверки независимо от этой группы. Workflow использует официальные Actions, закреплённые по SHA релизов. Настройка репозитория и локальная проверка описаны в [README.md](README.md#github-pages).
+Job `deploy` запускается после успешного `check` на `main` и передаёт артефакт `actions/deploy-pages` в окружении `github-pages` с `pages: write` и `id-token: write`. После успешной публикации job `smoke` берёт `page_url` из `deploy`, устанавливает Chromium с системными зависимостями и запускает браузерные сценарии с одним воркером Playwright. Учётные данные из Actions Secrets доступны только шагу запуска. Ошибка smoke-теста завершает workflow с ошибкой. Публикация к этому моменту уже выполнена.
+
+Группа concurrency `github-pages` охватывает весь запуск на `main`, включая `smoke`, поэтому workflow не публикуются и не меняют данные одного smoke-аккаунта одновременно. Текущий запуск продолжается, а при нескольких ожидающих GitHub оставляет последний. Pull request проходят только `check` независимо от этой группы. Workflow использует официальные Actions, закреплённые по SHA релизов. Настройка описана в [README.md](README.md#github-pages), локальные команды Playwright — в [разделе браузерных проверок](README.md#браузерные-smoke-тесты).
 
 ## Авторизация и граница аккаунта
 

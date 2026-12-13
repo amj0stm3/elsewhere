@@ -45,6 +45,8 @@ playwright-report/
 playwright/.cache/
 playwright/.auth/
 blob-report/
+.playwright-artifacts-*/
+.last-run.json
 cypress/screenshots/
 cypress/videos/
 cypress/downloads/
