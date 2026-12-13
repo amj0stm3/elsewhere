@@ -54,9 +54,9 @@ export default function AtlasWorkspace({ api, email, onSignOut, signingOut, logo
   useEffect(() => {
     let cancelled = false;
     setLoadError('');
-    const base = import.meta.env.BASE_URL;
+    const dataUrl = import.meta.env.BASE_URL + 'data/';
     Promise.all(['cities.json', 'countries.json', 'countries.geojson', 'manifest.json'].map(async name => {
-      const response = await fetch(base + 'data/' + name);
+      const response = await fetch(dataUrl + name);
       if (!response.ok) throw new Error(name);
       return response.json();
     })).then(([cities, countries, world, manifest]) => {

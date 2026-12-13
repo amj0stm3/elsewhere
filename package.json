@@ -6,6 +6,8 @@
   "scripts": {
     "dev": "vite --host 127.0.0.1 --port 5174 --strictPort",
     "build": "vite build",
+    "build:pages": "vite build --base=/elsewhere/",
+    "verify:pages": "node scripts/verify-pages.mjs",
     "preview": "vite preview --host 127.0.0.1 --port 4174 --strictPort",
     "test": "vitest run",
     "test:watch": "vitest",
