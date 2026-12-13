@@ -1,21 +1,6 @@
-export const STORAGE_KEY = 'elsewhere:v1';
-export const emptyAtlas = () => ({ version: 1, countries: {}, customCities: {}, records: {} });
+export const emptyAtlas = () => ({ version: 1, countries: {}, customCities: {}, records: {}, countryRevisions: {} });
 export const normalize = (value = '') => value.toLowerCase().replaceAll('ё', 'е').trim().replace(/\s+/g, ' ');
 export const cityName = (city) => city.nameRu || city.name;
-export function loadAtlas() {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return { atlas: emptyAtlas(), error: '' };
-    const atlas = JSON.parse(raw);
-    const object = v => v && typeof v === 'object' && !Array.isArray(v);
-    if (atlas.version !== 1 || !object(atlas.countries) || !object(atlas.customCities) || !object(atlas.records)) throw new Error('format');
-    for (const [id, record] of Object.entries(atlas.records)) {
-      if (!object(record.city) || record.city.id !== id || typeof record.city.country !== 'string' || !Number.isFinite(record.city.lat) || !Number.isFinite(record.city.lng) || typeof record.note !== 'string' || typeof record.visited !== 'boolean' || !Array.isArray(record.places) || record.places.some(p => !p || typeof p.id !== 'string' || typeof p.name !== 'string' || typeof p.comment !== 'string')) throw new Error('record');
-    }
-    for (const city of Object.values(atlas.customCities)) if (!city || typeof city.id !== 'string' || typeof city.name !== 'string' || !Number.isFinite(city.lat) || !Number.isFinite(city.lng)) throw new Error('city');
-    return { atlas, error: '' };
-  } catch { return { atlas: emptyAtlas(), error: 'Не удалось прочитать сохранённый атлас. Данные не перезаписаны. Проверьте доступ к хранилищу и перезагрузите страницу.' }; }
-}
 // Cache only normalized names; search remains a linear local scan.
 const nameCache = new WeakMap();
 const compareNames = new Intl.Collator('ru').compare;

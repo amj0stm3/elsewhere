@@ -1,4 +1,6 @@
-import React, { useEffect, useRef, useState } from 'react';
+import AtlasWorkspace from './AtlasWorkspace';
+import { createAtlasApi } from './atlasApi';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -83,8 +85,16 @@ function SignIn({ auth, sessionError, signingOut, logoutError }) {
   </AuthCard>;
 }
 
-export default function AuthScreen({ auth }) {
-  const [user, setUser] = useState(null);
+export default function AuthScreen({ client }) {
+  const auth = client?.auth;
+  const [account, setAccount] = useState(null);
+  const currentSession = useRef(null);
+  const generation = useRef(0);
+  const { user, scope } = account ?? {};
+  const atlasApi = useMemo(() => scope && createAtlasApi(client, () => {
+    const current = currentSession.current;
+    return current?.scope === scope ? current.accessToken : null;
+  }), [client, scope]);
   const [restoring, setRestoring] = useState(true);
   const [sessionError, setSessionError] = useState('');
   const [signingOut, setSigningOut] = useState(false);
@@ -96,10 +106,20 @@ export default function AuthScreen({ auth }) {
     let active = true;
     let sessionChanged = false;
 
+    function applySession(session) {
+      const previous = currentSession.current;
+      const nextScope = session && previous?.userId === session.user.id
+        ? previous.scope : ++generation.current;
+      currentSession.current = session && {
+        userId: session.user.id, scope: nextScope, accessToken: session.access_token,
+      };
+      setAccount(session && { user: session.user, scope: nextScope });
+    }
+
     const { data: { subscription } } = auth.onAuthStateChange((event, session) => {
       if (!active || event === 'INITIAL_SESSION') return;
       sessionChanged = true;
-      setUser(session?.user ?? null);
+      applySession(session);
       setSessionError('');
       if (event === 'SIGNED_IN') setLogoutFailure(null);
       setRestoring(false);
@@ -109,7 +129,7 @@ export default function AuthScreen({ auth }) {
       try {
         const { data, error } = await auth.getSession();
         if (error) throw error;
-        if (active && !sessionChanged) setUser(data.session?.user ?? null);
+        if (active && !sessionChanged) applySession(data.session ?? null);
       } catch (error) {
         if (active && !sessionChanged) setSessionError(isNetworkError(error)
           ? 'Не удалось восстановить сессию. Проверьте интернет и войдите снова.'
@@ -151,16 +171,9 @@ export default function AuthScreen({ auth }) {
   if (!user) return <SignIn auth={auth} sessionError={sessionError} signingOut={signingOut}
     logoutError={logoutFailure ? 'Вы вышли в этом браузере. Сервис входа не подтвердил завершение сессии.' : ''} />;
 
-  // The account boundary discards any private React state when the user ID changes.
-  return <AuthCard key={user.id} title="Личный атлас">
-    {user.email && <p>Вы вошли как <strong>{user.email}</strong>.</p>}
-    <p>Личные записи станут доступны после подключения серверного хранения.</p>
-    {logoutFailure?.userId === user.id && <Alert>{logoutFailure.network
+  return <AtlasWorkspace key={scope} api={atlasApi} email={user.email}
+    onSignOut={signOut} signingOut={signingOut}
+    logoutError={logoutFailure?.userId === user.id ? (logoutFailure.network
       ? 'Не удалось выйти. Проверьте интернет и повторите попытку.'
-      : 'Не удалось выйти. Повторите попытку.'}</Alert>}
-    <Button className="outline full" type="button" disabled={signingOut} onClick={signOut}>
-      {signingOut ? 'Выходим…' : 'Выйти'}
-    </Button>
-    {signingOut && <p className="helper" role="status">Завершаем выход…</p>}
-  </AuthCard>;
+      : 'Не удалось выйти. Повторите попытку.') : ''} />;
 }

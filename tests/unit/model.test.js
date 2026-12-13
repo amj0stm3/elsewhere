@@ -1,9 +1,8 @@
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import {
   atlasStats,
   distanceKm,
   duplicateCity,
-  loadAtlas,
   normalize,
   prepareCitySearch,
   searchCities,
@@ -124,63 +123,5 @@ describe('R6 — статистика атласа', () => {
     const atlas = { version: 1, countries: {}, customCities: {}, records: {} };
 
     expect(atlasStats(atlas)).toEqual({ visited: [], countries: [], cityCount: 0, russiaCount: 0 });
-  });
-});
-
-describe('L2 — безопасное чтение повреждённого или недоступного атласа', () => {
-  const atlasKey = 'elsewhere:v1';
-
-  function stubStorage(raw) {
-    const values = new Map([[atlasKey, raw]]);
-    const storage = {
-      getItem: vi.fn(key => values.get(key) ?? null),
-      setItem: vi.fn((key, value) => values.set(key, value)),
-      removeItem: vi.fn(key => values.delete(key)),
-      clear: vi.fn(() => values.clear()),
-    };
-    vi.stubGlobal('localStorage', storage);
-    return { storage, values };
-  }
-
-  function expectSafeReadFailure(storage) {
-    expect(loadAtlas()).toEqual({
-      atlas: { version: 1, countries: {}, customCities: {}, records: {} },
-      error: expect.stringMatching(/не удалось прочитать сохранённый атлас/i),
-    });
-    expect(storage.getItem).toHaveBeenCalledExactlyOnceWith(atlasKey);
-    expect(storage.setItem).not.toHaveBeenCalled();
-    expect(storage.removeItem).not.toHaveBeenCalled();
-    expect(storage.clear).not.toHaveBeenCalled();
-  }
-
-  const recordId = 'geonames:1';
-  const atlas = { version: 1, countries: {}, customCities: {}, records: {} };
-  const record = makeRecord(recordId, 'RU', true);
-
-  it.each([
-    ['повреждённый JSON', '{"version":'],
-    ['неподдерживаемая версия', JSON.stringify({ ...atlas, version: 2 })],
-    ['массив вместо объекта записей', JSON.stringify({ ...atlas, records: [] })],
-    ['ID города отличается от ключа записи', JSON.stringify({ ...atlas, records: { 'geonames:2': record } })],
-    ['комментарий места имеет неверный тип', JSON.stringify({
-      ...atlas,
-      records: { [recordId]: { ...record, places: [{ id: 'place-1', name: 'Музей', comment: 42 }] } },
-    })],
-  ])('возвращает ошибку и сохраняет исходную строку: %s', (_case, raw) => {
-    const { storage, values } = stubStorage(raw);
-
-    expectSafeReadFailure(storage);
-    expect(values.get(atlasKey)).toBe(raw);
-  });
-
-  it('возвращает ошибку без мутаций хранилища при SecurityError на чтении', () => {
-    const raw = JSON.stringify(atlas);
-    const { storage, values } = stubStorage(raw);
-    storage.getItem.mockImplementation(() => {
-      throw new DOMException('Storage access denied', 'SecurityError');
-    });
-
-    expectSafeReadFailure(storage);
-    expect(values.get(atlasKey)).toBe(raw);
   });
 });

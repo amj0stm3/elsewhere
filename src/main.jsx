@@ -5,4 +5,4 @@ import { supabase } from './supabase';
 import './ui.css';
 import './styles.css';
 
-createRoot(document.getElementById('root')).render(<AuthScreen auth={supabase?.auth} />);
+createRoot(document.getElementById('root')).render(<AuthScreen client={supabase} />);
